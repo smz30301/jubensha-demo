@@ -1,0 +1,515 @@
+/* ============================================================
+   剧场账本 · iOS 系统视觉
+   系统底色 + 白色分组卡片 + 系统灰文字 + 克制的蓝色强调。
+   ============================================================ */
+
+page {
+  background: #f2f2f7;
+  color: #1c1c1e;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  font-size: 32rpx;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+.page {
+  padding: 8rpx 32rpx calc(150rpx + env(safe-area-inset-bottom));
+}
+
+.muted {
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 页头 ---------- */
+
+.page-head {
+  padding: 24rpx 0 8rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+
+.page-sub {
+  display: block;
+  margin-top: 8rpx;
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+/* ---------- 区块 ---------- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 44rpx 0 16rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: -0.2rpx;
+}
+
+.section-note {
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+.section-action,
+.link {
+  color: #007aff;
+  font-size: 30rpx;
+}
+
+.block-note {
+  display: block;
+  margin: 0 4rpx 16rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 卡片 ---------- */
+
+.card {
+  overflow: hidden;
+  margin-bottom: 24rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+
+.card-pad {
+  padding: 28rpx 30rpx;
+}
+
+.row-hover {
+  background: #f2f2f7;
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96rpx;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: 16rpx;
+  background: #e5e5ea;
+  color: #007aff;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: #007aff;
+  color: #ffffff;
+}
+
+.btn-primary[disabled] {
+  background: #e5e5ea;
+  color: #8e8e93;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #007aff;
+  font-weight: 400;
+}
+
+.btn-small {
+  min-height: 64rpx;
+  padding: 0 26rpx;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+}
+
+/* ---------- 标签 ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(120, 120, 128, 0.12);
+  color: #8e8e93;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.badge-recruiting,
+.badge-pending {
+  background: rgba(255, 149, 0, 0.14);
+  color: #b25b00;
+}
+
+.badge-confirmed {
+  background: rgba(52, 199, 89, 0.14);
+  color: #248a3d;
+}
+
+.badge-rejected {
+  background: rgba(255, 59, 48, 0.12);
+  color: #d70015;
+}
+
+.badge-cancelled,
+.badge-voided {
+  background: rgba(120, 120, 128, 0.12);
+  color: #8e8e93;
+}
+
+/* ---------- 筛选 ---------- */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 22rpx 0 12rpx;
+}
+
+.chip {
+  padding: 10rpx 26rpx;
+  border-radius: 999rpx;
+  background: #e5e5ea;
+  color: #1c1c1e;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.chip-active {
+  background: #007aff;
+  color: #ffffff;
+}
+
+/* ---------- 加载与空状态 ---------- */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+  padding: 120rpx 0;
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+.spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid rgba(60, 60, 67, 0.16);
+  border-top-color: #8e8e93;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty {
+  padding: 90rpx 24rpx;
+  text-align: center;
+  color: #8e8e93;
+  font-size: 28rpx;
+}
+
+.empty-title {
+  display: block;
+  margin-bottom: 8rpx;
+  color: #1c1c1e;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+/* ---------- 封面 ---------- */
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 20rpx;
+  color: #ffffff;
+}
+
+.cover-0 {
+  background: #3a3a3c;
+}
+
+.cover-1 {
+  background: #5b4636;
+}
+
+.cover-2 {
+  background: #2e4a45;
+}
+
+.cover-3 {
+  background: #493a56;
+}
+
+.cover-kicker {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  line-height: 1.4;
+}
+
+.cover-initial {
+  font-size: 108rpx;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2rpx;
+}
+
+/* ---------- 场次列表 ---------- */
+
+.session-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-height: 128rpx;
+  padding: 22rpx 28rpx;
+}
+
+.session-row + .session-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28rpx;
+  right: 0;
+  height: 1rpx;
+  background: #e5e5ea;
+  transform: scaleY(0.5);
+}
+
+.date-tile {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 16rpx;
+  background: #f2f2f7;
+}
+
+.date-day {
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-sub {
+  margin-top: 2rpx;
+  color: #8e8e93;
+  font-size: 20rpx;
+  line-height: 1.2;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.row-title {
+  overflow: hidden;
+  color: #1c1c1e;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-meta {
+  overflow: hidden;
+  color: #8e8e93;
+  font-size: 25rpx;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 2rpx;
+}
+
+.row-price {
+  color: #1c1c1e;
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-unit {
+  color: #8e8e93;
+  font-size: 20rpx;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: #c7c7cc;
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+/* ---------- 进度 ---------- */
+
+.progress {
+  height: 8rpx;
+  overflow: hidden;
+  border-radius: 4rpx;
+  background: #e5e5ea;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 4rpx;
+  background: #007aff;
+}
+
+/* ---------- 横向轨道 ---------- */
+
+.rail {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.rail-track {
+  display: flex;
+  gap: 20rpx;
+  padding: 2rpx 32rpx 8rpx 32rpx;
+}
+
+/* ---------- 表单 ---------- */
+
+.field {
+  margin-bottom: 24rpx;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10rpx;
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: 92rpx;
+  padding: 20rpx 24rpx;
+  border: none;
+  border-radius: 12rpx;
+  background: #f2f2f7;
+  color: #1c1c1e;
+  font-size: 32rpx;
+}
+
+.textarea {
+  min-height: 160rpx;
+}
+
+.field-note {
+  margin-bottom: 22rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.form-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 8rpx;
+}
+
+.form-actions .btn {
+  flex: 1;
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer-note {
+  padding: 48rpx 0 16rpx;
+  text-align: center;
+  color: #8e8e93;
+  font-size: 22rpx;
+}
+
+/* ---------- 设置式列表 ---------- */
+
+.settings-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 100rpx;
+  padding: 0 30rpx;
+  color: #1c1c1e;
+  font-size: 32rpx;
+}
+
+.settings-row + .settings-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30rpx;
+  right: 0;
+  height: 1rpx;
+  background: #e5e5ea;
+  transform: scaleY(0.5);
+}
+
+.settings-value {
+  color: #8e8e93;
+  font-size: 30rpx;
+}
+
+.settings-danger {
+  justify-content: center;
+  color: #ff3b30;
+}

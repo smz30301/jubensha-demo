@@ -1,0 +1,35 @@
+[Unit]
+Description=Jubensha store API
+Documentation=file:///opt/jubensha/server/deploy/DEPLOYMENT.md
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=jubensha
+Group=jubensha
+WorkingDirectory=/opt/jubensha/server
+EnvironmentFile=/opt/jubensha/server/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+
+# 进程只读运行，日志走 journald；业务数据都在 PostgreSQL。
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0077
+ReadWritePaths=/opt/jubensha/server
+
+[Install]
+WantedBy=multi-user.target

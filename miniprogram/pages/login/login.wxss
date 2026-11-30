@@ -1,0 +1,128 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: calc(48rpx + env(safe-area-inset-top)) 44rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+}
+
+/* ---------- 品牌 ---------- */
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.app-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 22rpx;
+  background: #1c1c1e;
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 600;
+}
+
+.app-name {
+  color: #1c1c1e;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+/* ---------- 主文案 ---------- */
+
+.login-copy {
+  margin-top: 96rpx;
+  padding-bottom: 0;
+}
+
+.login-title {
+  display: block;
+  color: #1c1c1e;
+  font-size: 68rpx;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -2rpx;
+}
+
+.login-sub {
+  display: block;
+  max-width: 560rpx;
+  margin-top: 28rpx;
+  color: #8e8e93;
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+.login-points {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  margin-top: 48rpx;
+}
+
+.login-point {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  color: #3a3a3c;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.login-point-dot {
+  flex-shrink: 0;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 5rpx;
+  background: #8e8e93;
+}
+
+/* ---------- 操作 ---------- */
+
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 48rpx;
+}
+
+.login-btn {
+  width: 100% !important;
+  min-height: 104rpx;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.login-note {
+  display: block;
+  margin-top: 18rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login-legal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  margin-top: 18rpx;
+}
+
+.login-link {
+  color: #007aff;
+  font-size: 24rpx;
+}
+
+.login-dot {
+  color: #c7c7cc;
+  font-size: 22rpx;
+}

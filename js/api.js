@@ -1,6 +1,68 @@
 import {config,normalizeConfig} from '../config.js';
 import {DemoStore} from './store.js';
-export const cloud=Boolean(config.SUPABASE_URL?.trim()||config.SUPABASE_PUBLISHABLE_KEY?.trim()||config.SUPABASE_ANON_KEY?.trim());
+const moneyActions=new Set(['balance','wage','settle','void']);
+function withRequestId(action,payload){
+  if(!moneyActions.has(action)||!payload||typeof payload!=='object'||payload.request_id)return payload;
+  try{return {...payload,request_id:globalThis.crypto.randomUUID()};}catch{return payload;}
+}
+export const cloud=Boolean(config.API_URL?.trim()||config.SUPABASE_URL?.trim()||config.SUPABASE_PUBLISHABLE_KEY?.trim()||config.SUPABASE_ANON_KEY?.trim());
+export class HttpStore {
+  constructor(){
+    this.token=sessionStorage.getItem('script-api-token')||'';
+    this.user=null;
+  }
+  configuration(){
+    const selected=normalizeConfig(config,{production:import.meta.env?.PROD===true});
+    if(!selected.API_URL)throw new Error('服务端地址未配置');
+    return selected.API_URL;
+  }
+  async request(path,body,auth=true,method='POST'){
+    if(auth&&!this.token)throw new Error('请先登录门店账号');
+    const response=await fetch(this.configuration()+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:`Bearer ${this.token}`}:{})},body:body?JSON.stringify(body):undefined});
+    const raw=await response.text();let data=null;
+    if(raw){try{data=JSON.parse(raw);}catch{throw new Error('服务端返回了无效响应，请检查接口地址');}}
+    if(!response.ok){
+      if(response.status===401)this.logout();
+      throw new Error(data?.message||(response.status===401?'登录已过期，请重新登录':'操作失败，请稍后再试'));
+    }
+    return data;
+  }
+  async login(email,password){const data=await this.request('/api/auth/password',{email,password},false);this.token=data.token;this.user=data.user;sessionStorage.setItem('script-api-token',data.token);return data.user;}
+  async me(){return this.request('/api/auth/me',null,true,'GET');}
+  async load(c={role:'player',store_id:null}){return this.request('/api/rpc/demo_read',{p_role:c.role,p_store:c.store_id??null});}
+  async command(c,action,payload){return this.request('/api/rpc/demo_command',{p_role:c.role,p_store:c.store_id,p_action:action,p_payload:withRequestId(action,payload)});}
+  async importFile(storeId,kind,file,dryRun=true,mode){
+    if(!this.token)throw new Error('请先登录门店账号');
+    const extra=kind==='sessions'&&mode?`&mode=${encodeURIComponent(mode)}`:'';
+    const response=await fetch(`${this.configuration()}/api/stores/${encodeURIComponent(storeId)}/import/${kind}?dry_run=${dryRun?1:0}${extra}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file?.name||'upload.xlsx'),Authorization:`Bearer ${this.token}`},
+      body:await file.arrayBuffer(),
+    });
+    const raw=await response.text();let data=null;
+    if(raw){try{data=JSON.parse(raw);}catch{if(response.ok)throw new Error('服务端返回了无效响应，请检查接口地址');}}
+    if(!response.ok){
+      if(response.status===401)this.logout();
+      const fallback=response.status===413?'文件超过服务器大小限制，请拆分后导入':response.status===401?'登录已过期，请重新登录':'导入失败，请稍后再试';
+      throw new Error(data?.message||fallback);
+    }
+    return data;
+  }
+  async importTemplate(kind){
+    if(!this.token)throw new Error('请先登录门店账号');
+    const response=await fetch(`${this.configuration()}/api/import/template?kind=${encodeURIComponent(kind)}`,{headers:{Authorization:`Bearer ${this.token}`}});
+    if(!response.ok){
+      if(response.status===401)this.logout();
+      let message='模板下载失败，请稍后再试';
+      try{const data=await response.json();if(data?.message)message=data.message;}catch{/* 非 JSON 响应保留默认提示 */}
+      throw new Error(message);
+    }
+    const type=response.headers?.get?.('content-type')||'';
+    if(type&&!type.includes('spreadsheetml'))throw new Error('服务端没有返回 Excel 模板，请检查接口地址');
+    return response.blob();
+  }
+  logout(){this.token='';this.user=null;sessionStorage.removeItem('script-api-token');}
+}
 export class CloudStore {
   constructor(){
     try{this.session=JSON.parse(sessionStorage.getItem('script-auth-session')||'null');}catch{this.session=null;}
@@ -44,7 +106,7 @@ export class CloudStore {
   }
   async login(email,password){const r=await this.request('/auth/v1/token?grant_type=password',{email,password},false);this.saveSession(r);return r.user;}
   async load(c={role:'player',store_id:null}){return this.request('/rest/v1/rpc/demo_read',{p_role:c.role,p_store:c.store_id??null});}
-  async command(c,action,payload){return this.request('/rest/v1/rpc/demo_command',{p_role:c.role,p_store:c.store_id,p_action:action,p_payload:payload});}
+  async command(c,action,payload){return this.request('/rest/v1/rpc/demo_command',{p_role:c.role,p_store:c.store_id,p_action:action,p_payload:withRequestId(action,payload)});}
   logout(){this.token=null;this.session=null;sessionStorage.removeItem('script-auth-session');sessionStorage.removeItem('script-auth-token');}
 }
-export const api=cloud?new CloudStore():new DemoStore();
+export const api=config.API_URL?new HttpStore():cloud?new CloudStore():new DemoStore();

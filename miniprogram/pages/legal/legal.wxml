@@ -1,0 +1,15 @@
+<view class="page legal-page">
+  <view class="legal-head">
+    <text class="legal-title">{{title}}</text>
+    <text class="legal-updated">更新日期：{{updated}}</text>
+  </view>
+
+  <view class="card legal-card">
+    <view wx:for="{{sections}}" wx:key="h" class="legal-section">
+      <text class="legal-h">{{item.h}}</text>
+      <text wx:for="{{item.ps}}" wx:for-item="p" wx:key="*this" class="legal-p">{{p}}</text>
+    </view>
+  </view>
+
+  <text class="block-note">正式上线前，运营主体名称、联系方式与数据保存期限需由门店经营者确认。</text>
+</view>

@@ -1,0 +1,5 @@
+.recruit-page {
+  padding-top: 8rpx;
+}
+.slot-bar { justify-content: space-between; gap: 4rpx; }
+.slot-bar .chip { padding: 10rpx 18rpx; font-size: 25rpx; }

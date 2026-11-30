@@ -1,0 +1,30 @@
+<view class="login">
+  <view class="login-brand">
+    <view class="app-icon">剧</view>
+    <text class="app-name">剧场账本</text>
+  </view>
+
+  <view class="login-copy">
+    <text class="login-title">今晚，</text>
+    <text class="login-title">故事开场。</text>
+    <text class="login-sub">浏览本店拼场，查看会员与到店余额。报名由本店确认，费用到店结算。</text>
+    <view class="login-points">
+      <view class="login-point"><view class="login-point-dot"></view><text>本店拼场，报名后由店员确认</text></view>
+      <view class="login-point"><view class="login-point-dot"></view><text>会员余额与到店流水，随时可查</text></view>
+      <view class="login-point"><view class="login-point-dot"></view><text>不收款、不充值，费用到店结算</text></view>
+    </view>
+  </view>
+
+  <view class="login-actions">
+    <button class="btn btn-primary login-btn" bindtap="onLogin" loading="{{loading}}" disabled="{{loading}}">
+      {{loading ? '正在登录…' : '微信登录'}}
+    </button>
+    <text class="login-note" wx:if="{{mock}}">登录即表示同意门店服务规则。演示模式 · 数据仅保存在本机</text>
+    <text class="login-note" wx:else>登录即表示同意门店服务规则。</text>
+    <view class="login-legal">
+      <text class="login-link" bindtap="openTerms">《服务协议》</text>
+      <text class="login-dot">·</text>
+      <text class="login-link" bindtap="openPrivacy">《隐私政策》</text>
+    </view>
+  </view>
+</view>

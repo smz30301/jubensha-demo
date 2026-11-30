@@ -1,0 +1,81 @@
+<view class="page script-page" wx:if="{{script}}">
+  <view class="script-hero cover-{{script.cover}}">
+    <view class="script-hero-top">
+      <text class="script-type">{{script.type}}</text>
+      <view class="favorite-btn {{script.favorite ? 'favorite-on' : ''}}" bindtap="toggleFavorite">
+        {{script.favorite ? '已收藏' : '收藏'}}
+      </view>
+    </view>
+    <text class="script-hero-mark">{{script.mark}}</text>
+    <text class="script-title">{{script.name}}</text>
+  </view>
+
+  <view class="card meta-card">
+    <view class="meta-item">
+      <text class="meta-value">{{script.players}}</text>
+      <text class="meta-label">人数</text>
+    </view>
+    <view class="meta-line"></view>
+    <view class="meta-item">
+      <text class="meta-value">{{script.duration}}</text>
+      <text class="meta-label">小时</text>
+    </view>
+    <view class="meta-line"></view>
+    <view class="meta-item">
+      <text class="meta-value">{{script.difficulty}}</text>
+      <text class="meta-label">难度</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">故事简介</text>
+    <text class="section-note">{{script.publisher}}</text>
+  </view>
+  <view class="card card-pad intro-card">
+    <text class="intro-text">{{script.intro}}</text>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">本店价格</text>
+  </view>
+
+  <view wx:if="{{!script.offers.length}}" class="empty">
+    <text class="empty-title">本店暂未上架</text>
+    稍后再来看看。
+  </view>
+
+  <view wx:else class="card">
+    <view
+      wx:for="{{script.offers}}"
+      wx:key="store_id"
+      class="offer-row"
+      bindtap="openStore"
+      data-id="{{item.store_id}}"
+      hover-class="row-hover"
+    >
+      <view class="offer-main">
+        <text class="offer-store">{{item.store_name}}</text>
+        <text class="offer-meta">{{item.is_new ? '新本' : '到店体验'}}</text>
+      </view>
+      <view class="offer-side">
+        <text class="offer-price">{{item.price_label}}</text>
+        <text class="offer-unit">/人</text>
+      </view>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+
+  <view class="footer-note">价格与可开 DM 以本店实际安排为准</view>
+</view>
+
+<view class="loading" wx:if="{{loading && !script}}">
+  <view class="spinner"></view>
+  <text>正在加载</text>
+</view>
+
+<view class="page" wx:if="{{!loading && !script}}">
+  <view class="empty">
+    <text class="empty-title">剧本不存在</text>
+    {{error || '换一本看看吧。'}}
+  </view>
+</view>

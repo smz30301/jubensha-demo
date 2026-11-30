@@ -1,0 +1,35 @@
+.home { padding-bottom: calc(150rpx + env(safe-area-inset-bottom)); }
+.store-hero { height: 780rpx; background: #dedad5; }
+.hero-image, .hero-placeholder { width: 100%; height: 100%; }
+.hero-logo-slide { background: #000; }
+.hero-placeholder { display: flex; align-items: center; justify-content: center; }
+.hero-logo { background: linear-gradient(145deg, #e5ddd4, #a9b6b0); }
+.hero-room { background: linear-gradient(145deg, #c8b8a8, #77756d); }
+.hero-mark { max-width: 80%; color: #fff; font-size: 64rpx; font-weight: 600; text-align: center; }
+.home-content { padding: 0 32rpx; }
+.store-intro { margin-top: 28rpx; }
+.intro-heading { display: flex; align-items: center; gap: 16rpx; }
+.store-title { font-size: 38rpx; font-weight: 700; }
+.demo-tag { padding: 2rpx 12rpx; border-radius: 20rpx; background: #f2f2f7; color: #8e8e93; font-size: 20rpx; }
+.intro-text, .intro-meta { display: block; margin-top: 10rpx; color: #636366; font-size: 26rpx; }
+.intro-meta { font-size: 23rpx; }
+.dm-rail { width: calc(100% + 32rpx); }
+.dm-track { display: flex; gap: 16rpx; padding: 2rpx 32rpx 8rpx 0; }
+.dm-card { flex: 0 0 220rpx; width: 220rpx; min-height: 264rpx; padding: 20rpx; border-radius: 20rpx; background: #fff; }
+.dm-avatar { display: flex; align-items: center; justify-content: center; width: 86rpx; height: 86rpx; border-radius: 50%; background: #e7e9ef; color: #566a87; font-size: 26rpx; }
+.dm-name, .dm-specialties, .dm-bio { display: block; }
+.dm-name { margin-top: 14rpx; font-weight: 600; font-size: 29rpx; }
+.dm-specialties { color: #636366; font-size: 22rpx; }
+.dm-bio { margin-top: 8rpx; color: #8e8e93; font-size: 21rpx; }
+.entry-main, .entry-small { display: flex; align-items: center; justify-content: space-between; padding: 30rpx; font-weight: 600; }
+.entry-main { margin-top: 34rpx; font-size: 36rpx; }
+.entry-grid { display: flex; gap: 16rpx; }
+.entry-small { flex: 1; font-size: 30rpx; }
+.entry-arrow { color: #8e8e93; font-size: 36rpx; font-weight: 400; }
+.review-row:last-child { border-bottom: none; }
+.review-row { padding: 24rpx 28rpx; border-bottom: 1rpx solid #f2f2f7; }
+.review-head { display: flex; justify-content: space-between; }
+.review-name { font-weight: 600; }
+.review-type { color: #8e8e93; font-size: 22rpx; }
+.review-body { display: block; margin-top: 8rpx; color: #636366; font-size: 26rpx; }
+.home-empty { padding: 28rpx; border-radius: 20rpx; background: #fff; color: #8e8e93; font-size: 26rpx; }

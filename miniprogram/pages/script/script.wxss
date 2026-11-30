@@ -1,0 +1,180 @@
+.script-page {
+  padding-top: 0;
+}
+
+/* ---------- 封面 ---------- */
+
+.script-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-height: 340rpx;
+  margin: 0 -32rpx;
+  padding: 44rpx 40rpx 48rpx;
+  border-radius: 0 0 32rpx 32rpx;
+}
+
+.script-hero-top {
+  position: absolute;
+  top: 36rpx;
+  left: 40rpx;
+  right: 40rpx;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.script-type {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24rpx;
+}
+
+.favorite-btn {
+  flex-shrink: 0;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.favorite-on {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1c1c1e;
+}
+
+.script-hero-mark {
+  position: absolute;
+  right: -20rpx;
+  bottom: -70rpx;
+  z-index: 0;
+  color: rgba(255, 255, 255, 0.1);
+  font-size: 300rpx;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.script-title {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -1rpx;
+}
+
+/* ---------- 数字条 ---------- */
+
+.meta-card {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 24rpx 0;
+}
+
+.meta-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.meta-value {
+  color: #1c1c1e;
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.meta-label {
+  color: #8e8e93;
+  font-size: 22rpx;
+}
+
+.meta-line {
+  width: 1rpx;
+  height: 52rpx;
+  background: #e5e5ea;
+}
+
+/* ---------- 简介 ---------- */
+
+.intro-card {
+  padding-top: 26rpx;
+  padding-bottom: 26rpx;
+}
+
+.intro-text {
+  color: #3a3a3c;
+  font-size: 28rpx;
+  line-height: 1.75;
+}
+
+/* ---------- 门店报价 ---------- */
+
+.offer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 30rpx;
+}
+
+.offer-row + .offer-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30rpx;
+  right: 0;
+  height: 1rpx;
+  background: #e5e5ea;
+  transform: scaleY(0.5);
+}
+
+.offer-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.offer-store {
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.offer-meta {
+  color: #8e8e93;
+  font-size: 23rpx;
+}
+
+.offer-side {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 2rpx;
+}
+
+.offer-price {
+  color: #1c1c1e;
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-unit {
+  color: #8e8e93;
+  font-size: 20rpx;
+}

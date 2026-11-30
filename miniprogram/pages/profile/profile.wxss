@@ -1,0 +1,260 @@
+.profile-page {
+  padding-top: 8rpx;
+}
+.account-card { margin-top: 8rpx; }
+.account-member, .account-balance { display: flex; flex-direction: column; padding: 30rpx; }
+.account-member { border-bottom: 1rpx solid #e5e5ea; }
+.account-label { color: #8e8e93; font-size: 24rpx; }
+.account-value { display: block; margin-top: 8rpx; font-size: 32rpx; font-weight: 600; }
+.account-days { margin-top: 4rpx; color: #007aff; font-size: 25rpx; }
+.account-money { margin-top: 6rpx; font-size: 52rpx; font-weight: 700; }
+.account-ledger { margin-top: 8rpx; color: #007aff; font-size: 25rpx; }
+
+/* ---------- 头部 ---------- */
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 32rpx 4rpx 26rpx;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 56rpx;
+  background: #e5e5ea;
+  color: #1c1c1e;
+  font-size: 44rpx;
+  font-weight: 600;
+}
+
+.profile-main {
+  min-width: 0;
+}
+
+.profile-name {
+  display: block;
+  overflow: hidden;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.5rpx;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.profile-meta {
+  display: block;
+  margin-top: 4rpx;
+  color: #8e8e93;
+  font-size: 26rpx;
+}
+
+/* ---------- 数字 ---------- */
+
+.stats {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-text {
+  padding-top: 6rpx;
+  font-size: 30rpx;
+}
+
+.stat-label {
+  color: #8e8e93;
+  font-size: 22rpx;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 56rpx;
+  background: #e5e5ea;
+}
+
+/* ---------- 会员 ---------- */
+
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 26rpx 30rpx;
+}
+
+.member-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.member-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.member-store {
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.member-label {
+  margin-top: 14rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+}
+
+.member-balance {
+  margin-top: 2rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+
+.member-side {
+  flex-shrink: 0;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding-bottom: 6rpx;
+}
+
+.member-link {
+  color: #007aff;
+  font-size: 26rpx;
+}
+
+/* ---------- 流水 ---------- */
+
+.ledger {
+  padding: 0 30rpx 8rpx;
+  border-top: 1rpx solid #e5e5ea;
+}
+
+.ledger-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 18rpx 0;
+}
+
+.ledger-row + .ledger-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1rpx;
+  background: #e5e5ea;
+  transform: scaleY(0.5);
+}
+
+.ledger-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.ledger-type {
+  font-size: 28rpx;
+}
+
+.ledger-note {
+  color: #8e8e93;
+  font-size: 22rpx;
+}
+
+.ledger-amount {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.positive {
+  color: #248a3d;
+}
+
+.negative {
+  color: #d70015;
+}
+
+.ledger-empty {
+  padding: 22rpx 0 10rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+/* ---------- 报名 ---------- */
+
+.app-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 22rpx 30rpx;
+}
+
+.app-row + .app-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 30rpx;
+  right: 0;
+  height: 1rpx;
+  background: #e5e5ea;
+  transform: scaleY(0.5);
+}
+
+.app-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.app-title {
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-meta {
+  color: #8e8e93;
+  font-size: 23rpx;
+}

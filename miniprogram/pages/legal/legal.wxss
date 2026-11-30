@@ -1,0 +1,48 @@
+.legal-page {
+  padding-top: 8rpx;
+}
+
+.legal-head {
+  padding: 24rpx 0 20rpx;
+}
+
+.legal-title {
+  display: block;
+  color: #1c1c1e;
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+
+.legal-updated {
+  display: block;
+  margin-top: 8rpx;
+  color: #8e8e93;
+  font-size: 24rpx;
+}
+
+.legal-card {
+  padding: 30rpx;
+}
+
+.legal-section + .legal-section {
+  margin-top: 34rpx;
+}
+
+.legal-h {
+  display: block;
+  margin-bottom: 10rpx;
+  color: #1c1c1e;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.legal-p {
+  display: block;
+  margin-top: 8rpx;
+  color: #3a3a3c;
+  font-size: 28rpx;
+  line-height: 1.75;
+}

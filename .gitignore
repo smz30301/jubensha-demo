@@ -6,3 +6,9 @@ _artifacts/
 !.env.example
 *.local
 npm-debug.log*
+.pglite*/
+.npm-cache/
+
+.tools/
+.tmp/
+project.private.config.json

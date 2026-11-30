@@ -2,7 +2,28 @@
 
 浏览器中的可操作原型，使用 HTML、CSS、原生 JavaScript。支持场次、组合支付、会员、门店余额、DM 提成、拼场和社区。保留原有界面和业务模块，使用 Vite 提供开发服务及生产构建，不引入前端框架。
 
-默认运行本地演示模式。Supabase 模式提供真实表结构和受权限校验的事务 RPC，需要先创建数据库并绑定 Auth 账号。当前尚未创建 Supabase 项目，本轮完成接入准备，真实云端部署与跨设备联调在项目创建后按第 6 节执行。
+## 0. 独立服务端（2026-11-21 起）
+
+仓库新增 `server/`：Node.js + PostgreSQL 的真实后端，包含微信登录、玩家端 10 个接口和网页后台读写接口。网页端配置 `VITE_API_URL` 后即切换到该服务；不配置时仍使用本机演示数据。
+
+```powershell
+Set-Location -LiteralPath 'D:\Codex test\xcx\server'
+npm install
+npm run migrate
+npm start
+```
+
+另开终端，在项目根目录创建 `.env.local`：
+
+```text
+VITE_API_URL=http://127.0.0.1:8787
+```
+
+然后 `npm run dev`，用门店账号登录。账号设置、接口清单、生产部署与安全边界见 [`server/README.md`](server/README.md)，服务器上线步骤见 [`server/deploy/DEPLOYMENT.md`](server/deploy/DEPLOYMENT.md)。小程序接口契约见 [`API_CONTRACT.md`](API_CONTRACT.md)。
+
+根目录的 `npm test` 包含服务端集成测试，需要先在 `server/` 执行过一次 `npm install`。
+
+默认运行本地演示模式。测试项目为 `jubensha-test`，据项目所有者说明已创建且未执行业务 SQL。首次建库使用第 6 节的 V1 部署包；尚未在云端执行或验证真实 Auth 账号。
 
 当前公网方案为已有 Public 仓库 [smz30301/jubensha-demo](https://github.com/smz30301/jubensha-demo) 的 GitHub Actions + Pages，配置步骤见第 15 节。目标是让手机访客通过 HTTPS 直接进入演示身份入口，无需 GitHub 或 Vercel 登录；预期地址尚未核实发布。
 
@@ -131,6 +152,25 @@ npm run preview
 
 社区支持文字帖子、图片占位、点赞、收藏、评论和举报。门店可在相关帖子中官方回复或举报，下架由平台角色处理。不得录入真实隐私；原型没有自动内容审核能力。
 
+### 4.1 Excel 批量导入
+
+管理员在三个入口上传表格，流程都是 **下载模板 → 选择 `.xlsx` / `.csv` → 解析预览 → 确认导入**：
+
+| 入口 | 用途 | 是否影响账目 |
+|---|---|---|
+| 剧本管理 → 批量导入本单 | 新增本店剧本或更新本店价格、展示、新本、可开 DM；仅独占剧本可更新公共简介等资料 | 不影响资金和提成 |
+| 场次管理 → 导入历史记录 | 补录以前的开本记录和玩家名单 | **不生成收款、不扣余额、不算提成** |
+| 场次管理 → 导入本月记录 | 导入本月待开场或已完成场次并正式结算 | 生成支付记录、余额流水和 DM 提成 |
+
+- 预览只解析、不写库；确认后整批在一个事务里写入，**任何一行有错整批回滚**。
+- 剧本表第一张数据表列为：`剧本名称、人数、时长（小时）、类型、难度、性别配置、发行方、简介、门店价格（元）、是否展示、是否新本、可开DM`。新剧本须填名称、人数、时长、类型和价格；已有剧本可只填名称与价格，留空的公共资料不变。若其他门店也使用同一公共剧本，修改人数、简介等公共资料会在预览中报错；仅本店设置可以更新。
+- 开本表的 `开本记录` 列为：`日期、时间、剧本、DM、预计人数、价格（元）、类型、状态、备注`；可选的 `玩家明细` 列为：`日期、时间、剧本、DM、玩家昵称、手机号、应收（元）、实收（元）、优惠（元）、支付方式、备注`。同一批次使用同一模板，选择不同入口决定是否结算。
+- 历史记录日期不能晚于今天；状态列一律按「已完成」存档，玩家明细可以整张留空。
+- 历史场次在列表中带「历史记录」标记，财务统计和工资统计都会跳过，避免旧账重复入账。
+- 本月记录只接受中国时间当月日期；已完成场次必须提供「玩家明细」，逐人填写应收、实收和支付方式；DM 需先有提成规则。确认导入前须核对这批场次未在其他账本结算，避免重复入账。
+- 单次最多 2000 行、8 MB。底部 `合计 / 小计 / 备注：` 行会自动忽略。
+- 导入新建的玩家还没有微信身份，本人之后微信登录仍会生成另一个账号，需要另行绑定。
+
 窄窗口下点击“菜单”打开后台导航；玩家底部导航适用于手机宽度预览。浏览器开发者工具的设备预览可以检查按钮、表单、弹窗和横向表格。
 
 ## 5. 保存、导出与重置
@@ -145,58 +185,17 @@ npm run preview
 
 ## 6. 配置 Supabase
 
-以下步骤在专用测试项目中操作，不使用已承载真实业务的数据库。SQL 脚本创建公共业务表和函数，`schema.sql` 是初次建库脚本，不是可反复执行的迁移文件。
+### 6.1 首次初始化测试库
 
-### 6.1 创建数据库结构
+从 [部署手册](supabase/deploy/DATABASE_DEPLOYMENT_GUIDE.md) 开始。确认项目为 **jubensha-test**，在 Supabase **SQL Editor → New query** 逐份复制整段文件并点击 **Run**。先执行 `00_preflight_check.sql`，确认无冲突后依次运行 `01_schema.sql`、`02_permissions_rls.sql`、`03_seed_reference_data.sql`，再执行 `05_verify_database.sql`。旧 `database/schema.sql` 与 `database/seed.sql` 为历史基线，不与 V1 混用；种子生成器 `tools/seed.js` 也不生成新部署包的种子。
 
-1. 在 Supabase Dashboard 创建测试项目，等待数据库就绪。
-2. 进入项目的 **SQL Editor**，新建查询。
-3. 用 UTF-8 打开 `D:\Codex test\xcx\database\schema.sql`，复制全部内容到查询，执行。
-4. 确认返回成功，再新建查询执行 `database\seed.sql` 全部内容。
-5. 在 Table Editor 查看 `users`、`stores`、`sessions` 等表是否存在；不要以表编辑器手动改余额替代余额操作。
+`DATABASE_VERIFY_OK` 且 `auth_slots_bound=0` 说明结构、权限目录与基础账本校验通过。部署 SQL 已在本地 PostgreSQL 17.12 执行验证，未连接 Supabase。发现同名对象或验收失败时先查原因，不清库、不跳过错误。
 
-`schema.sql` 用事务创建表、外键、索引、RLS、权限和 RPC。发生错误时先处理报错，不继续执行种子。若提示 `relation already exists`，说明该项目已有同名表；不要删除已有业务数据来强行重跑。应检查是否已经完成建库，或另建空的测试项目。
+### 6.2 绑定 Auth 测试账号
 
-`seed.sql` 以事务插入虚构数据，已存在的主键记录不覆盖。重新执行可以补未插入记录，但不会重置数据，也不会更新已经存在场次的日期和金额。
+在 **Authentication → Users** 建立 A、B 两店各管理员、DM、玩家三个独立测试账号。六个真实 UID 填入 `04_seed_auth_data.template.sql` 的本地副本，按手册在 SQL Editor 执行，再运行 `05` 确认 `auth_slots_bound=6`。不直接写 `auth.users`，不提交已填写副本或凭据；不自动配置平台管理员。
 
-若确实需要按当前日期重新生成种子，以下命令仅重新写出本地种子文件，**不会连接数据库**。执行目录是项目根目录；执行前应保留现有种子版本：
-
-```powershell
-Set-Location -LiteralPath 'D:\Codex test\xcx'
-node tools/seed.js
-```
-
-参考：[Supabase 数据表及 SQL Editor 官方说明](https://supabase.com/docs/guides/database/tables)。
-
-### 6.2 预建 Auth 测试账号并绑定业务用户
-
-云端使用 Supabase Auth 邮箱和密码登录，不提供任意用户的无密码切换。数据库根据 `auth.uid()` 识别当前用户，不信任网页传来的用户 ID。
-
-1. 在 Dashboard 的 **Authentication → Users** 创建测试账号，设置测试邮箱和自行管理的密码；确保账号可以进行邮箱密码登录。
-2. 复制该账号的 Auth User UID。
-3. 在 **Table Editor → public.users** 找到对应业务用户，将其 `auth_id` 填为这个 UID。
-4. 四种角色分别使用独立 Auth 测试账号，按下面的业务 ID 绑定。实际邮箱和密码不写入源码或文档。
-
-| Auth 账号用途 | `public.users.id` | 初始权限来源 |
-| --- | --- | --- |
-| 玩家张三 | `p1` | 玩家默认身份；门店账户在 `store_customers` |
-| DM小王 | `d1` | `store_members` 中 `s1 / dm / active=true` |
-| 管理员李店长 | `a1` | `store_members` 中 `s1 / admin / active=true` |
-| 平台管理员 | `root` | 种子中的 `is_platform=true` |
-
-项目所有者也可以在 SQL Editor 绑定。下面是模板，必须先替换 UID 占位文字，再执行；不能原样运行：
-
-```sql
-update public.users
-set auth_id = '替换为该账号的Auth-User-UID'::uuid
-where id = 'p1';
-```
-
-绑定 DM、管理员或平台账号时，相应将 `p1` 改为 `d1`、`a1` 或 `root`。一个 Auth UID 只能绑定一个业务用户。`auth.users` 与 `public.users` 是两张表，仅创建 Auth 账号不会自动绑定业务资料。
-
-同一个业务用户可以通过 `store_members` 拥有多个身份。云端“切换身份”根据服务器返回的 `available_contexts` 显示**当前登录账号**的身份与授权门店，可在拥有权限的门店之间切换；玩家和平台身份不固定绑定 `s1`。要体验另一个账号，先“切换身份 → 退出登录”，再登录相应邮箱。`auth_id`、门店角色和平台权限只能由项目所有者在受信任的数据库管理环境设置，不能由普通网页用户提升。
-
-参考：[Supabase 用户及 Dashboard 官方说明](https://supabase.com/docs/guides/auth/users)、[业务用户表绑定官方说明](https://supabase.com/docs/guides/auth/managing-user-data)。
+云端根据 `auth.uid()` 查业务用户，由 `store_members` 校验门店角色，不信任前端提供的身份。切换身份只列当前账号实际获得的工作区；测试另一个账号应退出后重新登录。A2 为同商家跨店隔离对照，无需绑定。
 
 ### 6.3 配置 .env.local
 
@@ -221,17 +220,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 ### 6.4 云端联调检查
 
-| 检查 | 预期 |
-| --- | --- |
-| 未登录调用业务 RPC | 拒绝访问 |
-| 绑定张三账号登录 | 只能看到自己的会员、余额、流水和报名 |
-| 小王切换 DM | 当前账号的场次和提成可见，其他 DM 工资及玩家余额不可见 |
-| 李店长切换管理员 | 只能管理被授权门店 |
-| 张三充值、结算、作废 | 余额、流水、支付、提成、审计在同一次 RPC 中一致保存 |
-| 余额不足时结算 | RPC 失败，整笔事务回滚 |
-| 修改当前提成规则 | 已完成场次的快照和金额不变化 |
+按 [真实用户权限及资金验收方案](supabase/deploy/DATABASE_SECURITY_TEST.md) 用六个实际测试账号检查 A/B 及 A/A2 隔离、权限拒绝、余额流水、并发、作废和带编号的请求重放。SQL Editor 的管理员结果不代替真实用户或 Data API 测试。
 
-这些是部署后的验收步骤，不表示当前项目已在真实 Supabase 上执行过。云端账号、网络和数据库尚未配置时，本地自动化通过也不能替代该项验证。
+门店客户资料和余额分店隔离；全局档案不再由门店编辑。仅允许本店已有客户直接加入场次，新玩家可由本店新增，或自愿报名并由本店确认后建立关系。当前网页未生成资金请求编号；无编号的重复充值或工资调整仍需要先核对账本再重试。详见 [部署审查报告](SUPABASE_DEPLOYMENT_AUDIT_V1.md)。
 
 ## 7. 结算、财务及工资口径
 
@@ -246,7 +237,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 免单是实际消费 0、优惠等于应收，并填写原因；“免单”不是支付方式。组合支付允许同一玩家多种方式，余额部分生成扣款流水。
 
-营业额仅汇总有效已完成场次的实际消费。充值资金流入单独展示，不加进营业额；余额消费属于本次场次收入，避免在充值和消费时重复计入。
+营业额仅汇总有效已完成场次的实际消费。历史补录（`record_only`）场次只用于存档，不计入营业额、支付统计和提成。充值资金流入单独展示，不加进营业额；余额消费属于本次场次收入，避免在充值和消费时重复计入。
 
 财务日期范围与 DM、剧本筛选作用于场次；充值使用流水操作日期。支付方式筛选选择**包含该付款方式的场次**，展示这些场次完整消费及各方式金额，同时提示“所选方式收款”。组合支付场次不能按筛选后的单个支付金额伪造全场消费。
 
@@ -344,8 +335,12 @@ D:\Codex test\xcx\
 │  ├─ ui.js：通用按钮、表单、卡片和表格
 │  └─ utils.js：金额、日期、文本转义等基础方法
 ├─ database\
-│  ├─ schema.sql：PostgreSQL 表结构、RLS、权限及事务 RPC
-│  └─ seed.sql：由生成器写出的可提交测试种子
+│  ├─ schema.sql：原结构基线，保留对照
+│  └─ seed.sql：原生成器快照，保留对照
+├─ supabase\deploy\：V1 预检、建表、权限、种子、身份模板与验收 SQL
+│  ├─ DATABASE_DEPLOYMENT_GUIDE.md：按步执行与错误处理
+│  └─ DATABASE_SECURITY_TEST.md：真实用户与资金验收
+├─ SUPABASE_DEPLOYMENT_AUDIT_V1.md：原 SQL 差异、验证结果和未解决项
 ├─ tests\
 │  ├─ domain.test.js：核心业务回归测试
 │  ├─ api.test.js：认证、公开配置与请求重试模拟测试
@@ -368,19 +363,20 @@ D:\Codex test\xcx\
    ├─ public-demo-screenshots\：历史Vite生产预览截图
    ├─ public-demo-logs\：历史Vite构建、回归、HTTP及浏览器日志
    ├─ vite-env-entry-check\run-AONUnh\checks.json：8项真实构建环境入口结果
-   ├─ github-pages-verification.md：本次Pages检查与发布状态报告
-   ├─ github-pages-screenshots\：本次浏览器验证截图
-   ├─ github-pages-logs\：本次构建、路径、工作流和访问检查日志
-   └─ backups\：before-public-demo-20261004-234917及before-github-pages-20261005-152506修改前备份
+   ├─ github-pages-verification.md：历史 Pages 检查与发布状态报告
+   ├─ github-pages-screenshots\：历史 Pages 浏览器验证截图
+   ├─ github-pages-logs\：历史 Pages 构建、路径、工作流和访问日志
+   ├─ supabase-deployment-test\：V1 本地 PostgreSQL 验证证据与便携工具
+   └─ backups\：修改前文档备份；本次为 before-supabase-deployment-20261118-173753
 ```
 
 用 VS Code 等文本编辑器打开整个 `D:\Codex test\xcx` 文件夹；“终端 → 新建终端”运行 `npm install` 和 `npm run dev`，再打开浏览器地址。该项目没有需单独打开的工程文件；生产构建使用 `npm run build`，只把 `dist` 交给静态托管服务。正常开发显示完整身份入口，正常预览应与开发版具有相同业务入口。
 
-源码为 `index.html`、`js\`、`css\`；配置为 `config.js`、`vite.config.js`、`vercel.json`、`package.json`、`.env.example` 和 `.gitignore`；`.github\workflows\` 为自动部署配置；`database\` 是云端部署脚本；`dist\` 是自动构建产物。源码、配置模板、锁文件、SQL、测试和 Markdown 文档可提交到当前Public仓库，其内容将公开可见。`node_modules\`、`dist\`、`.env.local`、实际登录资料、私人 JSON 导出与备份不提交。Pages仅上传dist作为站点文件；这不改变GitHub仓库源码公开的事实。验收报告和脱敏截图/日志可作为独立交付附件，不参与部署。
+源码为 `index.html`、`js\`、`css\`；配置为 `config.js`、`vite.config.js`、`vercel.json`、`package.json`、`.env.example` 和 `.gitignore`；`.github\workflows\` 为自动部署配置；`supabase/deploy/` 是新测试库的部署包，`database/` 是原基线；`dist\` 是自动构建产物。源码、配置模板、锁文件、SQL、测试和 Markdown 文档可提交到当前Public仓库，其内容将公开可见。`node_modules\`、`dist\`、`.env.local`、实际登录资料、私人 JSON 导出与备份不提交。Pages仅上传dist作为站点文件；这不改变GitHub仓库源码公开的事实。验收报告和脱敏截图/日志可作为独立交付附件，不参与部署。
 
 素材来源为 `js\demo-data.js` 的虚构文字资料；封面、头像、门店环境由 `css\` 和页面代码绘制占位，不依赖下载图片。需求附件属于原始输入，不是运行依赖。
 
-原本地验收报告为 `_artifacts/verification.md`，截图与日志分别位于 `_artifacts/screenshots/`、`_artifacts/logs/`。历史Vite阶段使用`public-demo-`材料；本次Pages阶段使用`github-pages-`报告、截图与日志，实际结果以对应报告为准。当前文档修改前备份为 `_artifacts/backups/before-github-pages-20261005-152506/`，保留历史备份；备份不作为最终说明文件提交。源码修订记录以 `CHANGELOG.md` 为准。
+原本地验收报告为 `_artifacts/verification.md`，截图与日志分别位于 `_artifacts/screenshots/`、`_artifacts/logs/`；历史 Vite 与 Pages 材料按 `public-demo-`、`github-pages-` 存放。V1 数据库验证以 [部署审查报告](SUPABASE_DEPLOYMENT_AUDIT_V1.md) 和 `_artifacts/supabase-deployment-test/` 中的 SQL 结果为证，本次不涉及页面截图。文档修改前备份见 `_artifacts/backups/before-supabase-deployment-20261118-173753/`，过程材料和备份不提交。
 
 ## 11. 当前边界
 
@@ -451,7 +447,7 @@ Vercel部署可能启用访问保护，不能用已登录的管理员电脑能�
 ### 15.2 设置并推送
 
 1. 仓库所有者打开仓库的 **Settings → Pages**，在 **Build and deployment → Source** 选择 **GitHub Actions**，无需选择`gh-pages`分支。参考：[Pages发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
-2. 当前没有Supabase项目，保持两项Actions Variables为空，发布本设备演示。将来创建项目并完成第6节后，在 **Settings → Secrets and variables → Actions → Variables** 添加`VITE_SUPABASE_URL`和`VITE_SUPABASE_PUBLISHABLE_KEY`，只使用同一项目的HTTPS URL和公开Publishable Key。工作流从`vars`读取这两项；不添加数据库密码、Secret或Service Role Key。
+2. 当前测试库尚未完成云端验收，保持两项Actions Variables为空以保留本设备演示。完成第6节并另行确认客户端切换后，在 **Settings → Secrets and variables → Actions → Variables** 添加`VITE_SUPABASE_URL`和`VITE_SUPABASE_PUBLISHABLE_KEY`，只使用同一项目的HTTPS URL和公开Publishable Key。工作流从`vars`读取这两项；不添加数据库密码、Secret或Service Role Key。
 3. 在项目根目录先运行第8节检查，再提交本次源码、工作流、测试和文档；不提交`dist`、`node_modules`、`.env.local`、备份、私人导出或凭据。
 4. 在同一目录执行以下命令，用途是核对远程并推送`main`，不使用force：
 

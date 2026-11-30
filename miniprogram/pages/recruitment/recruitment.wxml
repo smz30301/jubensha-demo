@@ -1,0 +1,60 @@
+<view class="page recruit-page">
+  <view class="page-head">
+    <text class="page-title">约车</text>
+    <text class="page-sub">本店场次 · {{sessions.length}} 场</text>
+  </view>
+
+  <view class="filter-bar slot-bar">
+    <view
+      wx:for="{{slots}}"
+      wx:key="*this"
+      class="chip {{slot === item ? 'chip-active' : ''}}"
+      bindtap="onSlotTap"
+      data-slot="{{item}}"
+    >{{item}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">
+    <view class="spinner"></view>
+    <text>正在加载</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <text class="empty-title">加载失败</text>
+    {{error}}
+  </view>
+
+  <view wx:elif="{{!sessions.length}}" class="empty">
+    <text class="empty-title">没有符合条件的场次</text>
+    这个时段暂无场次。
+  </view>
+
+  <view wx:else class="card">
+    <view
+      wx:for="{{sessions}}"
+      wx:key="id"
+      class="session-row"
+      bindtap="openSession"
+      data-id="{{item.id}}"
+      hover-class="row-hover"
+    >
+      <view class="date-tile">
+        <text class="date-day">{{item.date_day}}</text>
+        <text class="date-sub">{{item.date_week}}</text>
+      </view>
+      <view class="row-main">
+        <text class="row-title">{{item.script_name}}</text>
+        <text class="row-meta">{{item.time}} · DM {{item.dm_name}}</text>
+        <text class="row-meta">{{item.store_name}}</text>
+        <text class="row-meta">{{item.joined}}/{{item.expected}} 人 · 还差 {{item.left}} 人</text>
+      </view>
+      <view class="row-side">
+        <text class="row-price">{{item.price_label}}</text>
+        <text class="row-unit">/人</text>
+      </view>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+
+  <view class="footer-note" wx:if="{{sessions.length}}">报名免费，费用到店结算</view>
+</view>

@@ -44,7 +44,8 @@ test('构建和预览拒绝非法URL、查询、片段、父路径及不规范�
 test('Pages基础路径不会扩大客户端环境变量前缀',()=>{
   process.env.PAGES_BASE_PATH='/jubensha-demo/';
   const config=viteConfig(build);
-  assert.equal(config.envPrefix,'VITE_SUPABASE_');
+  assert.deepEqual(config.envPrefix,['VITE_SUPABASE_','VITE_API_URL']);
+  assert.ok(!config.envPrefix.includes('VITE_'));
   assert.equal(config.define,undefined);
   assert.equal(config.build.outDir,'dist');
 });

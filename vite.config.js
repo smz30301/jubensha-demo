@@ -8,7 +8,7 @@ export default defineConfig(({command,mode,isPreview})=>{
   createConfig(loadEnv(mode,process.cwd(),'VITE_'),{production});
   return {
     base,
-    envPrefix:'VITE_SUPABASE_',
+    envPrefix:['VITE_SUPABASE_','VITE_API_URL'],
     server:{host:'127.0.0.1',port:5173,strictPort:true},
     preview:{host:'127.0.0.1',port:4173,strictPort:true},
     build:{outDir:'dist',sourcemap:false},

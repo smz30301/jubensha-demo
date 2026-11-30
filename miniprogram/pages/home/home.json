@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "剧场账本",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f2f2f7",
+  "backgroundTextStyle": "dark"
+}

@@ -1,4 +1,5 @@
 import {api,cloud} from './api.js';
+import {config} from '../config.js';
 import {roles,demoIdentity} from './auth.js';
 import {esc,money,cents,today,month,monthEnd,formatTime,label,sum} from './utils.js';
 import {methods} from './domain.js';
@@ -21,8 +22,8 @@ function dialog(title,html){setDrawer(false,false);modal.setAttribute('aria-labe
 function form(title,html,submit,submitClass='primary'){dialog(title,`<form id="edit-form">${html}<div class="error" role="alert" tabindex="-1"></div><div class="form-actions">${btn('取消','close')}<button class="${submitClass}" type="submit">${esc(submit||'保存')}</button></div></form>`);document.querySelector('#edit-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;if(busy||f.dataset.resultUnknown==='true')return;const data=new FormData(f),button=f.querySelector('[type=submit]'),title=button.textContent;let saved=false,unknown=false;writeCommitted=false;try{setBusy(true);button.textContent='正在保存…';await form.save(data,f);saved=true;modal.close();await refresh();toast('操作已保存');}catch(error){if(saved)toast('操作已保存，但列表刷新失败。请刷新页面核对数据。');else{unknown=unknownRequest(error);if(unknown)f.dataset.resultUnknown='true';f.querySelector('.error').textContent=unknown?'请求结果未确认，请先刷新核对记录，避免重复提交。':error.message;f.querySelector('.error').focus();}}finally{setBusy(false);if(f.isConnected){button.textContent=unknown?'请先刷新核对记录':title;button.disabled=unknown;}}};}
 function remember(){if(!cloud)try{sessionStorage.setItem(identityKey,JSON.stringify({c,page,filters}));}catch{ /* 身份缓存不可用时仍可继续本次操作。 */ }}
 async function command(action,payload){await api.command(c,action,payload);writeCommitted=true;}
-function login(){setDrawer(false,false);c=null;document.body.dataset.role='login';root.innerHTML=`<main class="login"><div class="login-brand"><span class="brand-mark">剧</span>剧场账本</div><div class="login-head"><h1>把故事留给玩家，<br>把运营交给账本。</h1><p>剧本杀门店管理 · 概念验证版${cloud?'':' · DEMO ONLY'}</p></div>${cloud?`<section class="panel"><h2>登录数据库账号</h2><p>使用在 Supabase Auth 创建并绑定业务用户的账号。</p><form id="cloud-login">${field('邮箱','email','email','','required autocomplete="username"')}${field('密码','password','password','','required autocomplete="current-password"')}<div class="error" role="alert" tabindex="-1"></div><button class="primary" type="submit">登录</button></form></section>`:`<div class="login-grid">${Object.entries(roles).map(([role,r])=>`<button class="login-card" data-action="login" data-id="${role}"><strong>${r.name}</strong><p>${{player:'探索门店、报名拼场，查看会员与余额',dm:'查看自己的场次和提成，录入待开场次',admin:'管理玩家、结算场次，追踪门店收款',platform:'查看商家订阅，处理社区举报'}[role]}</p><small>${r.nickname}</small><span>以${r.name}身份进入</span></button>`).join('')}</div>`}<p class="mode-note">${cloud?'共享数据库模式 · 连接同一数据库并登录获授权账号后，手机与电脑可共享对应门店数据。':'DEMO ONLY · 演示身份无密码验证 · 数据仅存于本设备浏览器，手机与电脑不会自动同步。'}</p></main>`;
-  if(cloud)document.querySelector('#cloud-login').onsubmit=async e=>{e.preventDefault();if(busy)return;const f=e.currentTarget,data=new FormData(f),button=f.querySelector('[type=submit]');let loggedIn=false;try{setBusy(true);button.textContent='正在登录…';await api.login(data.get('email'),data.get('password'));loggedIn=true;c={role:'player',store_id:null};db=await api.load(c);c.user_id=db.current_user_id;await switchDialog();}catch{f.querySelector('.error').textContent=loggedIn?'登录成功，但业务资料未读取。请检查数据库账号绑定后重新加载。':'登录失败，请检查账号、数据库配置及用户绑定。';f.querySelector('.error').focus();}finally{setBusy(false);if(button.isConnected)button.textContent='登录';}};
+function login(){setDrawer(false,false);c=null;document.body.dataset.role='login';root.innerHTML=`<main class="login"><div class="login-brand"><span class="brand-mark">剧</span>剧场账本</div><div class="login-head"><h1>把故事留给玩家，<br>把运营交给账本。</h1><p>剧本杀门店管理 · 概念验证版${cloud?'':' · DEMO ONLY'}</p></div>${cloud?`<section class="panel"><h2>${config.API_URL?'登录门店账号':'登录数据库账号'}</h2><p>使用门店分配的账号登录。多门店账号登录后可切换身份。</p><form id="cloud-login">${field('邮箱','email','email','','required autocomplete="username"')}${field('密码','password','password','','required autocomplete="current-password"')}<div class="error" role="alert" tabindex="-1"></div><button class="primary" type="submit">登录</button></form></section>`:`<div class="login-grid">${Object.entries(roles).map(([role,r])=>`<button class="login-card" data-action="login" data-id="${role}"><strong>${r.name}</strong><p>${{player:'探索门店、报名拼场，查看会员与余额',dm:'查看自己的场次和提成，录入待开场次',admin:'管理玩家、结算场次，追踪门店收款',platform:'查看商家订阅，处理社区举报'}[role]}</p><small>${r.nickname}</small><span>以${r.name}身份进入</span></button>`).join('')}</div>`}<p class="mode-note">${cloud?'共享数据库模式 · 连接同一数据库并登录获授权账号后，手机与电脑可共享对应门店数据。':'DEMO ONLY · 演示身份无密码验证 · 数据仅存于本设备浏览器，手机与电脑不会自动同步。'}</p></main>`;
+  if(cloud)document.querySelector('#cloud-login').onsubmit=async e=>{e.preventDefault();if(busy)return;const f=e.currentTarget,data=new FormData(f),button=f.querySelector('[type=submit]');let loggedIn=false;try{setBusy(true);button.textContent='正在登录…';await api.login(data.get('email'),data.get('password'));loggedIn=true;c={role:'player',store_id:null};db=await api.load(c);c.user_id=db.current_user_id;await switchDialog();}catch{f.querySelector('.error').textContent=loggedIn?'登录成功，但资料未读取，请稍后重试或联系管理员。':'登录失败，请检查账号、密码与网络后重试。';f.querySelector('.error').focus();}finally{setBusy(false);if(button.isConnected)button.textContent='登录';}};
 }
 async function enter(role,store_id=null){c=cloud?{...c,role,store_id}:demoIdentity(role);c.city=c.city||'青岛市';page=role==='player'?'home':'dashboard';filters={};await refresh();}
 async function refresh(){if(!c)return login();db=await api.load(c);if(cloud)c.user_id=db.current_user_id;render();}
@@ -67,7 +68,7 @@ function sessionDetail(id){const s=find(db,'sessions',id);if(!s)throw new Error(
     if(c.role==='admin'&&['confirmed','recruiting'].includes(s.status))actions+=btn('场次结算','settle',id,'primary');
     if(c.role==='admin'&&s.status==='completed')actions+=btn('作废场次','void',id,'danger');
   }else if(c.role==='player'&&s.status==='recruiting'){const a=db.recruitment_applications.find(a=>a.session_id===id&&a.user_id===c.user_id);actions+=a&&a.status!=='rejected'?badge(a.status):p.some(r=>r.user_id===c.user_id)?badge('confirmed'):btn('我要上车','apply',id,'primary');}
-  dialog('《'+bname(db,s.script_id)+'》',`<dl class="detail-list"><dt>门店</dt><dd>${esc(find(db,'stores',s.store_id)?.name)}</dd><dt>日期时间</dt><dd>${esc(s.date)} ${esc(s.time)}</dd><dt>DM</dt><dd>${esc(uname(db,s.dm_id))}</dd><dt>人数 / 价格</dt><dd>${db.participant_counts?.[id]??p.length} / ${s.expected}人 · ${money(s.price)}/人</dd><dt>状态</dt><dd>${badge(s.status)}</dd><dt>备注</dt><dd>${esc(s.note)}</dd>${s.void_reason?`<dt>作废原因</dt><dd>${esc(s.void_reason)}</dd>`:''}</dl>`+(privateRows?table(['玩家','应收','消费','优惠'],p.map(r=>[esc(uname(db,r.user_id)),money(r.due),money(r.actual),money(r.discount)])):'')+`<div class="actions">${actions}</div>`+(s.status==='completed'&&c.role!=='player'?panel('提成快照',db.commission_records.filter(r=>r.session_id===id).map(r=>`<p>${money(r.amount)} · ${esc(label[r.snapshot.kind])}</p>`).join('')):''));}
+  dialog('《'+bname(db,s.script_id)+'》',`<dl class="detail-list"><dt>门店</dt><dd>${esc(find(db,'stores',s.store_id)?.name)}</dd><dt>日期时间</dt><dd>${esc(s.date)} ${esc(s.time)}</dd><dt>DM</dt><dd>${esc(uname(db,s.dm_id))}</dd><dt>人数 / 价格</dt><dd>${db.participant_counts?.[id]??p.length} / ${s.expected}人 · ${money(s.price)}/人</dd><dt>状态</dt><dd>${badge(s.status)}${s.record_only?' <span class="badge">历史记录</span>':''}</dd><dt>备注</dt><dd>${esc(s.note)}</dd>${s.void_reason?`<dt>作废原因</dt><dd>${esc(s.void_reason)}</dd>`:''}</dl>`+(privateRows?table(['玩家','应收','消费','优惠'],p.map(r=>[esc(uname(db,r.user_id)),money(r.due),money(r.actual),money(r.discount)])):'')+`<div class="actions">${actions}</div>`+(s.status==='completed'&&!s.record_only&&c.role!=='player'?panel('提成快照',db.commission_records.filter(r=>r.session_id===id).map(r=>`<p>${money(r.amount)} · ${esc(label[r.snapshot.kind])}</p>`).join('')):''));}
 function settleForm(id){const s=find(db,'sessions',id),participants=db.session_participants.filter(r=>r.session_id===id);form('场次结算 · '+bname(db,s.script_id),`<div class="wide settlement-total" id="settlement-summary">请逐个核对玩家付款；金额以元输入。</div>`+participants.map((r,i)=>`<section class="settlement-player" data-participant="${esc(r.id)}"><h3>${esc(uname(db,r.user_id))} · 应收 ${money(r.due)}</h3><p>本店可用余额：${money(db.store_customers.find(a=>a.store_id===s.store_id&&a.user_id===r.user_id)?.balance||0)}</p><div class="settlement-fields">${field('实际消费','actual'+i,'number',r.due/100,'required min="0" step="0.01"')}${field('优惠','discount'+i,'number','0','required min="0" step="0.01"')}${field('优惠原因 / 备注','note'+i)}</div><div class="settlement-payments">${methods.map((m,j)=>field(label[m]+'（元）',m+i,'number',j===0?r.due/100:'0','required min="0" step="0.01"')).join('')}</div></section>`).join(''),'确认结算');
   const summary=()=>{try{const d=new FormData(document.querySelector('#edit-form')),amount=participants.reduce((n,r,i)=>n+cents(d.get('actual'+i)),0),discount=participants.reduce((n,r,i)=>n+cents(d.get('discount'+i)),0),paid=participants.reduce((n,r,i)=>n+methods.reduce((t,m)=>t+cents(d.get(m+i)),0),0);document.querySelector('#settlement-summary').textContent=`应收 ${money(sum(participants,'due'))} · 消费 ${money(amount)} · 优惠 ${money(discount)} · 支付合计 ${money(paid)}。${methods.map(m=>label[m]+' '+money(participants.reduce((n,r,i)=>n+cents(d.get(m+i)),0))).join(' / ')}`;}catch{document.querySelector('#settlement-summary').textContent='请填写有效金额';}};document.querySelector('#edit-form').addEventListener('input',summary);summary();
   form.save=d=>command('settle',{session_id:id,rows:participants.map((r,i)=>({id:r.id,actual:cents(d.get('actual'+i)),discount:cents(d.get('discount'+i)),note:d.get('note'+i),payments:methods.map(method=>({method,amount:cents(d.get(method+i))}))}))});}
@@ -78,6 +79,101 @@ function dmDetail(id){const u=find(db,'users',id),scripts=db.store_scripts.filte
 function ruleForm(id){const r=db.commission_rules.find(r=>r.dm_id===id&&r.store_id===storeId())||{kind:'fixed',amount:10000,rate:1000,threshold:6,extra:2000};form('DM提成规则 · '+uname(db,id),select('模板','kind',['fixed','per_player','percent','bonus'].map(x=>[x,label[x]]),r.kind)+field('固定 / 每人 / 基础金额（元）','amount','number',r.amount/100,'required min="0" step="0.01"')+field('比例（%）','rate','number',r.rate/100,'required min="0" max="100" step="0.01"')+field('超员起点（人数）','threshold','number',r.threshold,'required min="0"')+field('每多1人奖励（元）','extra','number',r.extra/100,'required min="0" step="0.01"')+'<p class="wide">仅所选模板对应参数参与计算，历史提成不变。</p>');form.save=d=>command('rule',{store_id:storeId(),dm_id:id,kind:d.get('kind'),amount:cents(d.get('amount')),rate:cents(d.get('rate')),threshold:Number(d.get('threshold')),extra:cents(d.get('extra'))});}
 function storeScriptForm(id){const r=db.store_scripts.find(r=>r.script_id===id&&r.store_id===storeId())||{price:12800,dm_ids:[],visible:true,is_new:false};form('本店剧本 · '+bname(db,id),field('门店价格（元）','price','number',r.price/100,'required min="0" step="0.01"')+select('是否展示','visible',[['true','展示'],['false','隐藏']],String(r.visible))+select('是否新本','is_new',[['false','否'],['true','是']],String(r.is_new))+`<div class="wide"><p>可开DM</p>${staff().map(m=>`<label class="check-row"><input type="checkbox" name="dm_ids" value="${esc(m.user_id)}" ${r.dm_ids.includes(m.user_id)?'checked':''}>${esc(uname(db,m.user_id))}</label>`).join('')}</div>`);form.save=d=>command('store_script',{store_id:storeId(),script_id:id,price:cents(d.get('price')),visible:d.get('visible')==='true',is_new:d.get('is_new')==='true',dm_ids:d.getAll('dm_ids')});}
 function postDetail(id){const p=find(db,'posts',id);if(!p||p.hidden)throw new Error('帖子已下架或不可见');dialog(p.title,postCard(db,c,p)+panel('评论',db.comments.filter(r=>r.post_id===id).map(r=>`<p><strong>${esc(uname(db,r.user_id))}${r.official?' · 门店官方回复':''}</strong><br>${esc(r.body)}</p>`).join('')||empty('还没有评论'))+btn('写评论','comment',id)+(c.role==='admin'&&p.store_id===storeId()?btn('官方回复','official_comment',id):''));}
+const importStyles=`<style>
+.import-guide{margin:0 0 16px;padding-left:20px;color:#405967;font-size:14px;line-height:1.7}
+.import-drop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px;border:1px dashed #bdcdd7;border-radius:8px;background:#f7f9fb;margin:14px 0}
+.import-file{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:#405967;background:white;border:1px solid #bdcdd7;border-radius:7px;padding:6px 12px;min-height:44px;max-width:100%}
+.import-file input{width:auto;max-width:230px;min-height:auto;padding:0;border:0;background:transparent}
+.import-file-name{font-size:13px;color:#596c78;margin:8px 0}
+.import-summary{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.import-summary span{background:#eef2f5;border-radius:5px;padding:5px 10px;font-size:13px}
+.import-summary .ok{background:#e0f3ec;color:#17674d}
+.import-summary .bad{background:#f8e7ea;color:#9a3043}
+.import-row-error{color:#b52f40}
+.import-row-warn{color:#815706}
+.import-note{font-size:13px;color:#596c78;margin:10px 0}
+</style>`;
+function downloadBlob(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+function csvField(value){const text=String(value??'');return /[",\r\n]/.test(text)?`"${text.replace(/"/g,'""')}"`:text;}
+function csvTemplate(kind){
+  const rows=kind==='scripts'
+    ?[['剧本名称','人数','时长（小时）','类型','难度','性别配置','发行方','简介','门店价格（元）','是否展示','是否新本','可开DM']]
+    :[['日期','时间','剧本','DM','预计人数','价格（元）','类型','状态','备注']];
+  return rows.map(row=>row.map(csvField).join(',')).join('\r\n');
+}
+function templateName(kind,suffix='xlsx'){return `${kind==='scripts'?'本店剧本':'开本记录'}导入模板.${suffix}`;}
+async function downloadImportTemplate(kind){
+  if(!config.API_URL){
+    downloadBlob(templateName(kind,'csv'),new Blob(['\uFEFF'+csvTemplate(kind)],{type:'text/csv;charset=utf-8'}));
+    return;
+  }
+  try{
+    const blob=await api.importTemplate(kind);
+    downloadBlob(templateName(kind),blob);
+  }catch(error){
+    if(/登录/.test(error.message||''))throw error;
+    downloadBlob(templateName(kind,'csv'),new Blob(['\uFEFF'+csvTemplate(kind)],{type:'text/csv;charset=utf-8'}));
+    toast('Excel 模板下载失败，已改为 CSV 模板：'+error.message);
+  }
+}
+function importDialog(kind,mode){
+  const isScripts=kind==='scripts',isHistory=kind==='sessions'&&mode==='history';
+  const title=isScripts?'批量导入本店剧本':isHistory?'导入历史开本记录':'导入本月开本记录';
+  if(!config.API_URL){
+    dialog(title,`<p>批量导入需要连接正式服务端后才能使用。当前是本地演示 / 数据库直连模式，上传的表格不会写入门店正式库。</p><p>可以先下载 CSV 模板查看格式；部署服务器并配置 API 地址后，在「剧本管理」或「场次管理」里上传并预览。</p><div class="form-actions">${btn('下载 CSV 模板','download_template_csv',kind)}${btn('关闭','close')}</div>`);
+    return;
+  }
+  const guide=isScripts
+    ?['模板数据表只保留表头，示例在「填写说明」里；从第二行开始填。','同名剧本会更新本店价格和设置；若其他门店也在使用，公共简介等资料不能改动。','已存在的剧本可以只填名称和价格，人数、时长、类型留空表示保留原值。','「可开DM」填写本店 DM 昵称，多个用顿号分隔；留空则保留原设置，新剧本需导入后再指定。','先预览，确认后整批写入；任何一行有错都不会落库。']
+    :isHistory
+    ?['只补录历史场次和玩家名单：不生成收款记录、不扣玩家余额、不算 DM 提成。','日期必须早于或等于今天；本月正在或即将发生的场次请用「导入本月记录」，避免重复入账。','状态列可以留空或填「已完成」，都会按已完成存档；填「待开场」会被忽略并提示。','「玩家明细」可以整张留空；只填昵称也可以，应收按场次价格、实收按应收补齐，仅作存档参考。','历史记录不要求 DM 当前仍有开本权限或提成规则；离职 DM 只要还在门店成员列表里就能补录。','先预览，确认后整批写入；任何一行有错都不会落库。']
+    :['只接受本月日期；以前月份的旧账请用「导入历史记录」，以后月份请到对应月份录入。','待开场场次：状态填「待开场」或「草稿」，「玩家明细」工作表可以留空。','已完成场次：状态填「已完成」，并在「玩家明细」里逐人填写应收、实收和支付方式。','已完成记录按正常结算生成支付、余额流水和 DM 提成；DM 需先有提成规则，没有提成可设为 0。','同一 DM 同一时间已有场次会提示；有财务记录的历史场次不会被覆盖。','先预览，确认后整批写入；任何一行有错都不会落库。'];
+  const note=isScripts
+    ?'支持 .xlsx / .csv，单次最多 2000 行、8 MB。第一张工作表放剧本清单。'
+    :isHistory
+    ?'支持 .xlsx / .csv，单次最多 2000 行、8 MB。只需「开本记录」工作表，「玩家明细」可留空。'
+    :'支持 .xlsx / .csv，单次最多 2000 行、8 MB。模板含「开本记录」「玩家明细」两张数据表和填写说明。';
+  dialog(title,`${importStyles}<p class="import-note">${note}</p><ol class="import-guide">${guide.map(item=>`<li>${esc(item)}</li>`).join('')}</ol><div class="import-drop"><button type="button" class="primary" id="import-template">下载 Excel 模板</button><label class="import-file">选择表格<input id="import-file" type="file" accept=".xlsx,.csv"></label></div><div class="import-file-name" id="import-file-name">尚未选择文件</div><p class="import-note">手机上如果选不到文件，先在微信里把表格保存到「文件」，再回到这里选择。</p><div class="error" id="import-error" role="alert" tabindex="-1"></div><div id="import-result"></div><div class="form-actions">${btn('关闭','close')}<button type="button" class="primary" id="import-submit" disabled>解析并预览</button></div>`);
+  let file=null,preview=null,phase='choose';
+  const error=modal.querySelector('#import-error'),result=modal.querySelector('#import-result'),name=modal.querySelector('#import-file-name'),submit=modal.querySelector('#import-submit'),picker=modal.querySelector('#import-file');
+  const fail=message=>{error.textContent=message;error.focus?.();};
+  const reset=()=>{phase='choose';preview=null;result.innerHTML='';error.textContent='';submit.disabled=!file;submit.textContent='解析并预览';};
+  picker.onchange=()=>{file=picker.files?.[0]||null;name.textContent=file?`${file.name} · ${Math.max(1,Math.round(file.size/1024))} KB`:'尚未选择文件';reset();};
+  modal.querySelector('#import-template').onclick=async()=>{try{await downloadImportTemplate(kind);}catch(e){fail(e.message);}};
+  const renderPreview=data=>{
+    const s=data.summary||{},manual=[['读取行数',s.total],['新增',s.create],['更新',s.update],...(kind==='sessions'?(isHistory?[['历史场次',s.record]]:[['已完成',s.complete]]):[]),['错误',s.errors],['提醒',s.warnings],...(s.ignored?[['忽略行',s.ignored]]:[])];
+    result.innerHTML=`<div class="import-summary">${manual.map(([label,value])=>`<span class="${label==='错误'&&value?'bad':label==='新增'&&value?'ok':''}">${esc(label)} ${esc(value??0)}</span>`).join('')}</div><p class="import-note">读取工作表：${esc(data.sheet_name||'—')}${data.file_name?` · ${esc(data.file_name)}`:''}</p>`+table(['行','内容','结果','说明'],(data.rows||[]).map(row=>[String(row.row),`<strong>${esc(row.title)}</strong>${row.detail?`<small>${esc(row.detail)}</small>`:''}`,row.errors.length?'<span class="badge voided">错误</span>':row.action==='record'?'<span class="badge completed">历史记录</span>':row.action==='complete'?'<span class="badge completed">导入并完成</span>':row.action==='update'?'<span class="badge confirmed">更新</span>':'<span class="badge">新增</span>',[...row.errors.map(item=>`<div class="import-row-error">${esc(item)}</div>`),...row.warnings.map(item=>`<div class="import-row-warn">${esc(item)}</div>`)].join('')||'—']))+(data.truncated?'<p class="import-note">仅显示前 400 行，实际导入以汇总数字为准。</p>':'')+`<p class="import-note">${data.can_commit?`以上只是预览，点击「确认导入」后才会写入数据库${isHistory?'（历史补录不生成财务记录）':''}。`:'存在错误，整批不会写入。请按提示修改表格后重新选择文件。'}</p>`;
+  };
+  submit.onclick=async()=>{
+    if(!file)return;
+    if(!file.size){fail('文件是空的，请重新选择');return;}
+    if(file.size>8*1024*1024){fail('文件超过 8 MB，请拆分后导入');return;}
+    if(phase==='choose'){
+      setBusy(true);error.textContent='';
+      try{
+        const data=await api.importFile(storeId(),kind,file,true,mode);preview=data;renderPreview(data);
+        if(data.can_commit){phase='ready';submit.disabled=false;submit.textContent=`确认导入 ${data.summary.total} 行`;}
+        else{phase='blocked';submit.disabled=true;submit.textContent='请先修正表格';}
+      }catch(e){reset();fail(e.message);}
+      finally{setBusy(false);if(phase==='blocked')submit.disabled=true;else if(phase==='ready')submit.disabled=false;}
+      return;
+    }
+    if(phase!=='ready'||!preview?.can_commit)return;
+    setBusy(true);error.textContent='';
+    try{
+      const data=await api.importFile(storeId(),kind,file,false,mode);
+      modal.close();await refresh();
+      const applied=data.applied||{};
+      const message=kind==='sessions'
+        ?(isHistory
+          ?`历史补录完成：新增 ${applied.recorded??applied.created??0} 场、玩家 ${applied.participants??0} 人；未生成收款、余额或提成记录，财务与提成统计不计入。`
+          :`导入完成：新增 ${applied.created??0} 场，更新 ${applied.updated??0} 场${applied.completed?`，其中完成结算 ${applied.completed} 场`:''}${applied.players_created?`，新建玩家 ${applied.players_created} 人`:''}`)
+        :`导入完成：新增 ${applied.created??0} 部，更新 ${applied.updated??0} 部`;
+      toast(message);
+    }catch(e){fail(e.message);}
+    finally{setBusy(false);}
+  };
+}
 async function handle(action,id){
   switch(action){
     case 'login':await enter(id);break;
@@ -98,6 +194,10 @@ async function handle(action,id){
     case 'confirm_application':case 'reject_application':{const a=find(db,'recruitment_applications',id);dialog('处理报名',`<p>${esc(a.nickname)} · 联系方式：${esc(a.phone||a.wechat)}</p><p>${esc(a.note)}</p>${btn(action==='confirm_application'?'确认上车':'确认拒绝',action==='confirm_application'?'application_yes':'application_no',id,'primary')}`);break;}
     case 'application_yes':case 'application_no':await command('confirm_application',{id,reject:action==='application_no'});modal.close();await refresh();toast('报名已处理');break;
     case 'new_player':playerForm();break;
+    case 'import_scripts':importDialog('scripts');break;
+    case 'import_sessions':case 'import_sessions_history':importDialog('sessions','history');break;
+    case 'import_sessions_settle':importDialog('sessions','settle');break;
+    case 'download_template_csv':downloadBlob(templateName(id,'csv'),new Blob(['\uFEFF'+csvTemplate(id)],{type:'text/csv;charset=utf-8'}));break;
     case 'script_detail':scriptDetail(id);break;case 'store_detail':storeDetail(id);break;case 'dm_detail':dmDetail(id);break;case 'rule':ruleForm(id);break;case 'store_script':storeScriptForm(id);break;
     case 'dm_permission':{const m=find(db,'store_members',id);dialog('修改DM权限',`<p>确认${m.active?'停用':'启用'} ${esc(uname(db,m.user_id))} 的本店开本权限？</p>${btn('确认修改','dm_permission_yes',id,'danger-outline')}`);break;}
     case 'dm_permission_yes':{const m=find(db,'store_members',id);await command('dm_permission',{store_id:storeId(),id,active:!m.active});modal.close();await refresh();toast('权限已更新');break;}
@@ -132,6 +232,12 @@ root.addEventListener('change',e=>{if(busy)return;if(e.target.name==='current_ci
 root.addEventListener('input',e=>{if(e.target.name==='q'){const value=e.target.value;filters.q=value;clearTimeout(render.timer);render.timer=setTimeout(()=>{if(!c||!['players','members'].includes(page))return;render();const input=root.querySelector('[name=q]');if(input){input.focus();input.setSelectionRange(value.length,value.length);}},250);}});
 window.addEventListener('storage',async e=>{if(e.key==='script-store-demo-v1'&&c&&!busy){try{await refresh();toast('数据已从其他窗口更新');}catch(error){toast(error.message);}}});
 async function boot(){
+  if(cloud&&config.API_URL)try{
+    const me=await api.me();const context=me.contexts.find(item=>item.role!=='player')||me.contexts[0];
+    c={role:context?.role||'player',store_id:context?.store_id??null,user_id:me.user.id};
+    page=c.role==='player'?'home':'dashboard';filters={};
+    await refresh();return;
+  }catch{/* 未登录或令牌过期时回到登录页 */}
   if(!cloud)try{
     const saved=JSON.parse(sessionStorage.getItem(identityKey));
     if(saved?.c){c=saved.c;page=saved.page;filters=saved.filters||{};await refresh();return;}

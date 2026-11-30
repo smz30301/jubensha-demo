@@ -1,0 +1,9 @@
+.activities-page { padding-bottom: 48rpx; }
+.activity-group { margin-bottom: 8rpx; }
+.group-head { padding: 28rpx 0 14rpx; }
+.activity-card { padding: 28rpx; margin-bottom: 16rpx; }
+.activity-top { display: flex; align-items: center; justify-content: space-between; }
+.activity-tag { padding: 4rpx 14rpx; border-radius: 8rpx; background: #eef2f8; color: #566a87; font-size: 22rpx; }
+.activity-when { color: #8e8e93; font-size: 23rpx; }
+.activity-title { display: block; margin-top: 16rpx; font-size: 32rpx; font-weight: 600; }
+.activity-summary { display: block; margin-top: 8rpx; color: #636366; font-size: 26rpx; line-height: 1.6; }

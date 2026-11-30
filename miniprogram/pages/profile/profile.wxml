@@ -1,0 +1,25 @@
+<view class="page profile-page" wx:if="{{user}}">
+  <view class="profile-head"><view class="avatar">{{initial}}</view><view class="profile-main"><text class="profile-name">{{user.nickname}}</text><text class="profile-meta">{{isMember ? '本店会员' : '玩家'}}</text></view></view>
+
+  <view class="card account-card" wx:if="{{memberships.length}}">
+    <view class="account-member"><view><text class="account-label">会员有效期</text><text class="account-value">{{memberships[0].is_member ? memberships[0].expires_on + ' 到期' : '未开通'}}</text></view><text class="account-days" wx:if="{{memberships[0].is_member}}">剩余 {{memberships[0].days_left}} 天</text></view>
+    <view class="account-balance"><text class="account-label">账户余额</text><text class="account-money money">{{memberships[0].balance_label}}</text><text class="account-ledger" bindtap="toggleLedger" data-id="{{memberships[0].store_id}}">{{openStore === memberships[0].store_id ? '收起流水' : '查看流水'}} ›</text></view>
+    <view wx:if="{{openStore === memberships[0].store_id}}" class="ledger"><view wx:if="{{!ledger.length}}" class="ledger-empty">暂无流水</view><view wx:for="{{ledger}}" wx:for-item="tx" wx:key="id" class="ledger-row"><view class="ledger-main"><text class="ledger-type">{{tx.type_label}}</text><text class="ledger-note">{{tx.note}} · {{tx.date_label}}</text></view><text class="ledger-amount money {{tx.positive ? 'positive' : 'negative'}}">{{tx.delta_label}}</text></view></view>
+  </view>
+  <view wx:else class="empty"><text class="empty-title">暂无会员记录</text></view>
+  <text class="block-note">充值与消费均到店办理；小程序不收款。</text>
+
+  <view class="section-head"><text class="section-title">我的约车</text><text class="section-note">{{applications.length}} 条</text></view>
+  <view wx:if="{{!applications.length}}" class="empty"><text class="empty-title">还没有预约</text></view>
+  <view wx:else class="card"><view wx:for="{{applications}}" wx:key="id" class="app-row"><view class="app-main"><text class="app-title">{{item.script_name}}</text><text class="app-meta">{{item.date_label}} {{item.time}}</text></view><text class="badge badge-{{item.status}}">{{item.status_label}}</text></view></view>
+
+  <view class="section-head"><text class="section-title">账号</text></view>
+  <view class="card">
+    <view class="settings-row"><text>登录方式</text><text class="settings-value">微信登录</text></view>
+    <view class="settings-row" bindtap="openTerms" hover-class="row-hover"><text>服务协议</text><text class="chevron">›</text></view>
+    <view class="settings-row" bindtap="openPrivacy" hover-class="row-hover"><text>隐私政策</text><text class="chevron">›</text></view>
+    <view wx:if="{{mock}}" class="settings-row" bindtap="resetDemo" hover-class="row-hover"><text>重置演示数据</text><text class="chevron">›</text></view>
+    <view class="settings-row settings-danger" bindtap="logout" hover-class="row-hover">退出登录</view>
+  </view>
+</view>
+<view class="page" wx:else><view class="loading"><view class="spinner"></view><text>正在加载</text></view></view>

@@ -1,0 +1,123 @@
+<view class="page detail" wx:if="{{session}}">
+  <view class="detail-hero cover-{{session.cover}}">
+    <text class="detail-mark">{{session.mark}}</text>
+    <text class="detail-type">{{session.script_type}} · {{session.status_label}}</text>
+    <text class="detail-title">{{session.script_name}}</text>
+    <text class="detail-store">{{session.store_name}}</text>
+  </view>
+
+  <view class="detail-body">
+    <view class="card card-pad seat-card">
+      <view class="seat-head">
+        <view class="seat-count">
+          <text class="seat-num">{{session.joined}}</text>
+          <text class="seat-total"> / {{session.expected}} 人已报名</text>
+        </view>
+        <text class="seat-left {{session.left > 0 ? '' : 'seat-full'}}">{{session.left > 0 ? '还差 ' + session.left + ' 人' : '已满员'}}</text>
+      </view>
+      <view class="progress">
+        <view class="progress-bar" style="width: {{session.pct}}%"></view>
+      </view>
+      <text class="seat-note">报名免费，费用到店结算</text>
+    </view>
+
+    <view class="card">
+      <view class="info-row">
+        <text class="info-label">开场时间</text>
+        <text class="info-value">{{session.date_label}} {{session.time}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">主持 DM</text>
+        <text class="info-value">{{session.dm_name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">门店</text>
+        <text class="info-value">{{session.store_name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">人均</text>
+        <text class="info-value">{{session.price_label}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{session.note}}">
+      <view class="section-head">
+        <text class="section-title">店长备注</text>
+      </view>
+      <view class="card card-pad note-card">
+        <text class="note-text">{{session.note}}</text>
+      </view>
+    </block>
+
+    <view wx:if="{{session.my_application}}" class="status-card">
+      <view class="status-dot"></view>
+      <view class="status-main">
+        <text class="status-title">{{session.apply_title}}</text>
+        <text class="status-desc">{{session.apply_desc}}</text>
+      </view>
+    </view>
+
+    <view class="footer-note">场次信息由门店维护，如有变动以门店通知为准</view>
+  </view>
+</view>
+
+<view class="cta-bar" wx:if="{{session && !applying}}">
+  <view class="cta-price">
+    <text class="cta-num">{{session.price_label}}</text>
+    <text class="cta-unit">/人</text>
+  </view>
+  <button
+    wx:if="{{session.can_apply}}"
+    class="btn btn-primary cta-btn"
+    bindtap="startApply"
+  >{{session.my_application ? '重新报名' : '我要报名'}}</button>
+  <button
+    wx:elif="{{session.my_application}}"
+    class="btn cta-btn"
+    disabled
+  >{{session.my_application.status === 'confirmed' ? '已确认' : '等待确认'}}</button>
+  <button wx:else class="btn cta-btn" disabled>已停止报名</button>
+</view>
+
+<view class="sheet-mask" wx:if="{{applying}}" bindtap="cancelApply"></view>
+<view class="sheet" wx:if="{{applying}}">
+  <view class="sheet-bar"></view>
+  <view class="sheet-head">
+    <text class="sheet-title">报名</text>
+    <text class="sheet-close" bindtap="cancelApply">取消</text>
+  </view>
+
+  <view class="field">
+    <text class="field-label">昵称</text>
+    <input class="input" value="{{form.nickname}}" data-field="nickname" bindinput="onInput" placeholder="怎么称呼你" maxlength="40" />
+  </view>
+  <view class="field">
+    <text class="field-label">联系电话</text>
+    <input class="input" type="number" value="{{form.phone}}" data-field="phone" bindinput="onInput" placeholder="手机号" maxlength="20" />
+  </view>
+  <view class="field">
+    <text class="field-label">微信号</text>
+    <input class="input" value="{{form.wechat}}" data-field="wechat" bindinput="onInput" placeholder="电话和微信至少填一个" maxlength="40" />
+  </view>
+  <view class="field">
+    <text class="field-label">备注</text>
+    <textarea class="textarea" value="{{form.note}}" data-field="note" bindinput="onInput" placeholder="新手、偏好角色等（可选）" maxlength="200" />
+  </view>
+  <view class="field-note">信息仅供门店处理本次报名。提交后由门店确认，暂不收取费用。</view>
+  <view class="form-actions">
+    <button class="btn" bindtap="cancelApply">取消</button>
+    <button class="btn btn-primary" bindtap="submitApply" loading="{{submitting}}" disabled="{{submitting}}">提交</button>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading && !session}}">
+  <view class="spinner"></view>
+  <text>正在加载</text>
+</view>
+
+<view class="page" wx:if="{{!loading && !session}}">
+  <view class="empty">
+    <text class="empty-title">场次不存在</text>
+    {{error || '换一场看看吧。'}}
+  </view>
+</view>

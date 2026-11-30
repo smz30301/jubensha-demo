@@ -1,0 +1,38 @@
+<view class="scripts-page">
+  <view wx:if="{{loading}}" class="loading"><view class="spinner"></view><text>正在加载</text></view>
+  <view wx:elif="{{error}}" class="empty"><text class="empty-title">加载失败</text>{{error}}</view>
+  <block wx:else>
+    <swiper class="feature-swiper" indicator-dots circular>
+      <swiper-item wx:for="{{featured}}" wx:key="id">
+        <view class="feature-wrap" bindtap="openScript" data-id="{{item.id}}">
+          <view class="cover cover-{{item.cover}} feature-cover"><text class="feature-format">{{item.format}}</text><text class="feature-mark">{{item.mark}}</text><text class="feature-cover-name">{{item.name}}</text></view>
+          <text class="feature-name">{{item.name}}</text>
+          <text class="feature-tags">{{item.players}} 人 · {{item.type}} · {{item.difficulty}} · {{item.format}} · {{item.tags_label}}</text>
+          <text class="feature-price">{{item.price_label}} /人</text>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view id="catalog" class="catalog">
+      <view class="catalog-handle"></view><text class="catalog-title">剧本库</text>
+      <input class="search-input" placeholder="搜索剧本或关键词" value="{{keyword}}" bindinput="onKeywordInput" />
+      <view class="filter-group"><text class="filter-label">规格</text><scroll-view scroll-x class="filter-scroll"><view class="filter-options">
+        <view wx:for="{{formats}}" wx:key="*this" class="chip {{format === item ? 'chip-active' : ''}}" data-field="format" data-value="{{item}}" bindtap="onFilterTap">{{item}}</view>
+      </view></scroll-view></view>
+      <view class="filter-group"><text class="filter-label">人数</text><scroll-view scroll-x class="filter-scroll"><view class="filter-options">
+        <view wx:for="{{players}}" wx:key="*this" class="chip {{playersFilter === item ? 'chip-active' : ''}}" data-field="playersFilter" data-value="{{item}}" bindtap="onFilterTap">{{item}}</view>
+      </view></scroll-view></view>
+      <view class="filter-group"><text class="filter-label">题材</text><scroll-view scroll-x class="filter-scroll"><view class="filter-options">
+        <view wx:for="{{types}}" wx:key="*this" class="chip {{type === item ? 'chip-active' : ''}}" data-field="type" data-value="{{item}}" bindtap="onFilterTap">{{item}}</view>
+      </view></scroll-view></view>
+      <view class="filter-group"><text class="filter-label">难度</text><scroll-view scroll-x class="filter-scroll"><view class="filter-options">
+        <view wx:for="{{difficulties}}" wx:key="*this" class="chip {{difficulty === item ? 'chip-active' : ''}}" data-field="difficulty" data-value="{{item}}" bindtap="onFilterTap">{{item}}</view>
+      </view></scroll-view></view>
+      <text class="result-count">{{scripts.length}} 个剧本</text>
+      <view wx:if="{{!scripts.length}}" class="empty"><text class="empty-title">没有符合条件的剧本</text>试试其他筛选条件</view>
+      <view wx:else class="script-list"><view wx:for="{{scripts}}" wx:key="id" class="script-row" bindtap="openScript" data-id="{{item.id}}">
+        <view class="cover cover-{{item.cover}} list-cover"><text class="list-mark">{{item.mark}}</text></view>
+        <view class="list-body"><text class="list-name">{{item.name}}</text><text class="list-tags">{{item.format}} · {{item.type}} · {{item.difficulty}}</text><text class="list-meta">{{item.players}} 人 · {{item.duration}} 小时</text><text class="list-price">{{item.price_label}} /人</text></view>
+      </view></view>
+    </view>
+  </block>
+</view>
